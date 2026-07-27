@@ -1,6 +1,0 @@
-requests
-pandas
-apscheduler
-pytz
-flask
-flask_cors
