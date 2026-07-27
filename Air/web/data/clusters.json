@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Northern India Pollution Corridor",
+    "severity": "VERY HIGH",
+    "cities": [
+      "Gurugram",
+      "Faridabad",
+      "Muzaffarpur",
+      "Singrauli",
+      "Bahadurgarh",
+      "Delhi",
+      "Ghaziabad",
+      "Ballabgarh",
+      "Hajipur",
+      "Samastipur",
+      "Mandi Gobindgarh",
+      "Gwalior"
+    ],
+    "lat": 27.4714,
+    "lon": 79.4392
+  },
+  {
+    "name": "Western India Industrial Zone",
+    "severity": "HIGH",
+    "cities": [
+      "Solapur",
+      "Pune",
+      "Belapur",
+      "Nandesari",
+      "Nashik",
+      "Mumbai",
+      "Mahad",
+      "Vadodara",
+      "Vatva",
+      "Indore"
+    ],
+    "lat": 18.4633,
+    "lon": 74.4347
+  },
+  {
+    "name": "Southern India Development Zone",
+    "severity": "MEDIUM-HIGH",
+    "cities": [
+      "Gummidipoondi",
+      "Chandrapur",
+      "Hyderabad",
+      "Nanded",
+      "Bengaluru",
+      "Vijayawada",
+      "Chennai",
+      "Ramanagara",
+      "Yadgir",
+      "Kadapa"
+    ],
+    "lat": 15.4836,
+    "lon": 79.3718
+  },
+  {
+    "name": "Central India Mining Belt",
+    "severity": "MEDIUM-HIGH",
+    "cities": [
+      "Rourkela",
+      "Chhal",
+      "Nagpur",
+      "Mandideep",
+      "Raipur",
+      "Korba",
+      "Jabalpur",
+      "Bilaspur"
+    ],
+    "lat": 22.26,
+    "lon": 80.8891
+  },
+  {
+    "name": "Eastern India Industrial Hub",
+    "severity": "VERY HIGH",
+    "cities": [
+      "Bileipada",
+      "Angul",
+      "Agartala",
+      "Byasanagar",
+      "Asansol",
+      "Barbil",
+      "Talcher",
+      "Nayagarh",
+      "Durgapur",
+      "Dhanbad"
+    ],
+    "lat": 22.2057,
+    "lon": 86.8665
+  }
+]

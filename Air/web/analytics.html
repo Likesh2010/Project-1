@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - Air Pollution Monitoring System</title>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+
+    <style>
+        /* ===================================
+           ANALYTICS SPECIFIC STYLES
+           =================================== */
+        
+        body {
+            background: #0f1419;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 32px;
+            background: linear-gradient(135deg, #1a1f2e 0%, #2d3748 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            z-index: 100;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .header > div {
+            flex: 1;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 6px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 13px;
+            opacity: 0.75;
+            color: #cbd5e0;
+            font-weight: 400;
+        }
+
+        .header .btn {
+            width: auto;
+            margin: 0;
+            padding: 11px 24px;
+        }
+
+        .content-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            display: block;
+            padding: 0;
+        }
+
+        .charts-wrapper {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            padding: 28px;
+            background: #0f1419;
+        }
+
+        .chart-row {
+            display: grid;
+            gap: 24px;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+        }
+
+        .chart-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        .chart-container {
+            background: linear-gradient(135deg, #2d3748 0%, #1f2937 100%);
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            min-height: 450px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-container:hover {
+            border-color: rgba(139, 92, 246, 0.25);
+            box-shadow: 0 6px 24px rgba(139, 92, 246, 0.15);
+        }
+
+        .chart-container h2 {
+            margin: 0 0 24px 0;
+            padding-bottom: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(139, 92, 246, 0.2);
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: #e2e8f0;
+        }
+
+        .chart-container canvas {
+            flex: 1;
+            max-height: 350px;
+        }
+
+        /* Pie container styling */
+        .pie-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            padding: 20px 0;
+        }
+
+        .pie-container canvas {
+            max-width: 100%;
+            max-height: 300px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .chart-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-wrapper {
+                padding: 20px;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 16px 20px !important;
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 12px !important;
+            }
+
+            .header h1 {
+                font-size: 24px !important;
+            }
+
+            .header p {
+                font-size: 12px !important;
+            }
+
+            .charts-wrapper {
+                padding: 16px !important;
+                gap: 16px !important;
+            }
+
+            .chart-row {
+                grid-template-columns: 1fr !important;
+            }
+
+            .panel {
+                margin: 8px 0 !important;
+            }
+
+            .btn {
+                width: 100% !important;
+                margin: 4px 0 !important;
+            }
+        }
+
+        /* Empty state styling */
+        .error-state {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            min-height: 500px;
+            flex-direction: column;
+            gap: 24px;
+            color: #cbd5e0;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .error-state-icon {
+            font-size: 72px;
+            opacity: 0.8;
+        }
+
+        .error-state h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+            color: #e2e8f0;
+        }
+
+        .error-state p {
+            font-size: 14px;
+            color: #94a3b8;
+            max-width: 400px;
+            margin: 0;
+        }
+
+        /* Container height adjustment for single column */
+        .container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div>
+                <h1>📊 Pollution Analytics Dashboard</h1>
+                <p>Comprehensive data visualization of air pollution severity and patterns across Indian cities</p>
+            </div>
+            <a href="index.html" class="btn btn-secondary" style="text-decoration: none; width: auto; margin: 0; padding: 11px 24px;">🔙 Back to Map</a>
+        </header>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <div class="charts-wrapper">
+                
+                <!-- Top 15 Most Polluted - Full Width -->
+                <div class="chart-row full">
+                    <div class="chart-container">
+                        <h2>🔴 Top 15 Most Polluted Cities (Highest PM2.5)</h2>
+                        <canvas id="highestPollutionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Lowest PM2.5 & Severity Share - Two Column -->
+                <div class="chart-row">
+                    <div class="chart-container">
+                        <h2>🟢 Top 15 Least Polluted Cities (Lowest PM2.5)</h2>
+                        <canvas id="lowestPollutionChart"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <h2>📈 AQI Severity Distribution</h2>
+                        <div class="pie-container">
+                            <canvas id="contributorsPieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Severity Breakdown -->
+                <div class="chart-row full">
+                    <div class="chart-container">
+                        <h2>📊 Cities by Severity Category</h2>
+                        <canvas id="severityDistributionChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div><!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- REQUIRED CORE FILES -->
+<script src="js/dataloader.js"></script>
+<script src="js/map.js"></script>
+
+<!-- ANALYTICS -->
+<script src="js/analytics.js"></script>
+</html>

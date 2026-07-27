@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Air Pollution Monitoring System</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+
+    <meta name="description" content="Real-time analysis of air quality and industrial pollution patterns across 255+ Indian cities, with PM2.5 mapping, cluster detection, and pollution source breakdowns.">
+    <meta property="og:title" content="India Air Pollution Monitoring System">
+    <meta property="og:description" content="Real-time analysis of air quality and industrial pollution patterns across Indian cities.">
+    <meta property="og:type" content="website">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Loading overlay -->
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="loading-spinner"></div>
+            <p>Loading pollution data…</p>
+        </div>
+
+        <!-- Error banner (hidden by default) -->
+        <div id="errorBanner" class="error-banner" style="display: none;">
+            <span id="errorBannerText"></span>
+            <button id="errorBannerRetry" class="btn btn-secondary btn-small">Retry</button>
+            <span class="error-banner-close" id="errorBannerClose">&times;</span>
+        </div>
+
+        <!-- Header -->
+        <header class="header header-flex">
+            <div class="header-content">
+                <h1>🌍 Air Pollution Monitoring System</h1>
+                <p>Real-time analysis of air quality and industrial pollution patterns across Indian cities</p>
+            </div>
+            <div class="header-buttons">
+                <a href="sources-details.html" class="btn btn-secondary">🔬 Sources Analysis</a>
+                <a href="analytics.html" class="btn btn-primary">View Analytics Dashboard</a>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <!-- Search Section -->
+                <div class="panel search-panel">
+                    <h2>🔍 Search Cities</h2>
+                    <div class="search-container">
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            class="search-input" 
+                            placeholder="Search by city or state..."
+                            autocomplete="off"
+                        >
+                        <div id="suggestions" class="suggestions-dropdown"></div>
+                    </div>
+                    <button id="resetBtn" class="btn btn-secondary">Reset Map</button>
+                </div>
+
+                <!-- Filters Section -->
+                <div class="panel filter-panel">
+                    <h2>🎚️ Filters</h2>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="pollutionCheckbox" checked>
+                        Show Pollution Data
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="clusterCheckbox" checked>
+                        Show Clusters
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="heatmapCheckbox">
+                        Show Heatmap
+                    </label>
+                </div>
+
+                <!-- Statistics Section -->
+                <div class="panel stats-panel">
+                    <h2>📊 Statistics</h2>
+                    <div class="stat-item">
+                        <span class="stat-label">Total Cities:</span>
+                        <span class="stat-value" id="totalCities">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Avg PM2.5:</span>
+                        <span class="stat-value" id="avgPM25">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">High Pollution:</span>
+                        <span class="stat-value" id="highPollution">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Clusters Detected:</span>
+                        <span class="stat-value" id="clusterCount">0</span>
+                    </div>
+                </div>
+
+                <!-- Clusters List -->
+                <div class="panel clusters-panel">
+                    <h2>🏭 Pollution Clusters</h2>
+                    <div id="clustersList" class="clusters-list"></div>
+                </div>
+            </aside>
+
+            <!-- Map Section -->
+            <main class="map-section">
+                <div id="map" class="map-container"></div>
+                <div id="legend" class="legend">
+                    <h3>Legend - PM2.5 Levels</h3>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #10b981;"></span>
+                        Good (0-50)
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #f59e0b;"></span>
+                        Moderate (50-100)
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #ef4444;"></span>
+                        Poor (100-150)
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #991b1b;"></span>
+                        Very Poor (150+)
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- City Details Modal -->
+        <div id="detailsModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2 id="modalCity">City Details</h2>
+                <div id="modalBody"></div>
+            </div>
+        </div>
+
+        <!-- Pollution Sources Modal -->
+        <div id="sourcesModal" class="modal">
+            <div class="modal-content sources-modal-content">
+                <span class="close" onclick="closeSourcesModal()">&times;</span>
+                <h2 id="sourcesModalCity">Pollution Sources</h2>
+                <div id="sourcesModalBody" style="text-align: center;">
+                    <div style="position: relative; width: 100%; height: 350px;">
+                        <canvas id="sourcesChart"></canvas>
+                    </div>
+                    <div id="sourcesLegend" style="margin-top: 16px; font-size: 16px; color: #e2e8f0; font-weight: 500; text-align: center;">
+                        <!-- Legend will be populated by JavaScript -->
+                    </div>
+                    <div id="sourcesDataTable" style="margin-top: 20px; text-align: left; max-height: 180px; overflow-y: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 13px; color: #e2e8f0;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid rgba(139, 92, 246, 0.3);">
+                                    <th style="padding: 10px; text-align: left; font-weight: 600;">Source</th>
+                                    <th style="padding: 10px; text-align: right; font-weight: 600;">Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sourcesTableBody">
+                                <!-- Data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <!-- Leaflet.heat plugin (powers the Show Heatmap filter) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+    
+    <!-- Custom Scripts -->
+    <script src="js/dataLoader.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/cluster.js"></script>
+    <script src="js/search.js"></script>
+    
+    <!-- Initialization -->
+    <script>
+        function showErrorBanner(message) {
+            const banner = document.getElementById('errorBanner');
+            document.getElementById('errorBannerText').textContent = message;
+            banner.style.display = 'flex';
+        }
+
+        function hideErrorBanner() {
+            document.getElementById('errorBanner').style.display = 'none';
+        }
+
+        function hideLoadingOverlay() {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) overlay.style.display = 'none';
+        }
+
+        document.getElementById('errorBannerRetry').addEventListener('click', () => {
+            hideErrorBanner();
+            init();
+        });
+        document.getElementById('errorBannerClose').addEventListener('click', hideErrorBanner);
+
+        async function init() {
+            const dataLoaded = await loadAllData();
+            hideLoadingOverlay();
+
+            if (dataLoaded) {
+                hideErrorBanner();
+                initializeMap();
+                displayClusters();
+                initializeSearch();
+                setupModalHandlers();
+            } else {
+                console.error('Failed to load data');
+                showErrorBanner('Failed to load pollution data. Please check your connection and try again.');
+            }
+        }
+        init();
+    </script>
+</body>
+</html>
